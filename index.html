@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PixelPlanet Store — متجر ألعاب</title>
+<style>
+:root{
+  --silver:#C0C0C0;
+  --white:#fff;
+  --muted:#bdbdbd;
+  --bg:#222;
+  --panel:#2b2b2b;
+  --card:#333;
+  --radius:12px;
+  --shadow:0 8px 20px rgba(0,0,0,.3);
+}
+body{
+  margin:0;font-family:"Segoe UI",Tahoma,Arial,"Noto Sans Arabic",sans-serif;
+  background:var(--bg);color:var(--white);padding:15px;
+  display:grid;grid-template-rows:auto 1fr auto;gap:15px;
+  transition:.3s;
+}
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:50px;height:50px;border-radius:12px;
+  background:linear-gradient(135deg,var(--silver),#eee);
+  display:grid;place-items:center;font-weight:900;color:#070707;font-size:18px;
+  box-shadow:0 6px 20px rgba(192,192,192,.08),0 2px 4px rgba(0,0,0,.4);}
+h1{margin:0;font-size:18px;letter-spacing:.5px}
+.lead{color:var(--muted);font-size:12px;margin-top:2px}
+
+/* Layout */
+.wrap{display:grid;grid-template-columns:1fr 300px;gap:15px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+
+/* Card */
+.card{background:var(--card);border-radius:12px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;min-height:200px;
+  position:relative;box-shadow:var(--shadow);transition:.3s;font-size:14px}
+.card:hover{transform:translateY(-4px);transition:.3s}
+.card .thumb{height:120px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(192,192,192,0.05)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.title{font-weight:900;font-size:14px}
+.meta{color:var(--muted);font-size:12px}
+.price{display:flex;gap:6px;align-items:baseline}
+.price .now{font-weight:900;color:var(--silver);font-size:16px}
+.price .old{font-size:12px;color:var(--muted);text-decoration:line-through}
+.actions{display:flex;gap:6px;margin-top:auto}
+.actions .btn{flex:1;font-size:12px;padding:6px 10px}
+
+/* Buttons */
+.btn{padding:6px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700;transition:.3s;font-size:12px}
+.btn-silver{background:var(--silver);color:#070707}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.06);color:var(--white)}
+.btn:hover{opacity:.85;transition:.3s}
+
+/* Cart */
+.cart{background:var(--panel);border-radius:12px;padding:12px;
+  box-shadow:var(--shadow);position:sticky;top:15px;height:calc(100vh - 120px);
+  display:flex;flex-direction:column;transition:.3s;font-size:13px}
+.cart h3{margin:0 0 6px 0}
+.cart-items{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.cart-item{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,0.05);padding:6px;border-radius:8px}
+.cart-item img{width:50px;height:50px;object-fit:cover;border-radius:6px}
+.cart-item .info{flex:1}
+.qty{display:flex;gap:4px;align-items:center}
+.qty button{padding:4px 6px;border-radius:6px;border:none;background:rgba(255,255,255,0.05);color:var(--white);cursor:pointer}
+.subtotal{margin-top:10px;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px}
+.subtotal .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+
+/* Toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:20px;background:rgba(0,0,0,0.75);color:var(--white);
+  padding:8px 12px;border-radius:999px;display:none;z-index:80;border:1px solid rgba(255,255,255,0.04);}
+
+/* Footer */
+footer{color:var(--muted);text-align:center;padding-bottom:6px}
+
+/* Settings button */
+.settings-btn{position:fixed;top:20px;left:20px;background:var(--silver);color:#070707;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;cursor:pointer;z-index:100;box-shadow:0 4px 15px rgba(0,0,0,.3);}
+.settings-panel{position:fixed;top:70px;left:20px;background:var(--panel);padding:12px;border-radius:12px;box-shadow:var(--shadow);display:none;flex-direction:column;gap:8px;z-index:100;width:220px;}
+.settings-panel button, .settings-panel select{padding:6px 8px;border-radius:6px;border:none;cursor:pointer}
+
+/* Theme modes */
+.dark{--bg:#222;--panel:#2b2b2b;--card:#333;--muted:#bdbdbd;--white:#fff}
+.light{--bg:#f5f5f5;--panel:#ddd;--card:#eee;--muted:#555;--white:#070707}
+</style>
+</head>
+<body class="dark">
+
+<header>
+<div class="brand">
+<div class="logo">PP</div>
+<div>
+<h1 id="storeName">PixelPlanet Store</h1>
+<div class="lead" id="storeLead">متجر ألعاب — تصميم فاخر (فضي • أسود)</div>
+</div>
+</div>
+</header>
+
+<div class="wrap">
+<section>
+<div class="grid" id="grid"></div>
+</section>
+
+<aside class="cart">
+<h3 id="cartTitle">سلة المشتريات</h3>
+<div class="cart-items" id="cartItems"><div class="muted">السلة فارغة — أضف منتجاً</div></div>
+<div class="subtotal">
+<div class="row"><div id="subtotalText">المجموع</div><div id="subtotal">EGP 0</div></div>
+<button class="btn btn-silver" id="checkoutBtn">🟢 إتمام الطلب عبر واتساب</button>
+<button class="btn btn-ghost" id="clearCartBtn">تفريغ السلة</button>
+</div>
+</aside>
+</div>
+
+<div class="settings-btn" id="settingsBtn">⚙️</div>
+<div class="settings-panel" id="settingsPanel">
+<button id="toggleThemeBtn">تبديل الوضع</button>
+<select id="langSelect">
+<option value="ar">العربية</option>
+<option value="en">English</option>
+</select>
+</div>
+
+<div class="toast" id="toast">تمت الإضافة للسلة ✓</div>
+<footer>© <span id="year"></span> PixelPlanet</footer>
+
+<script>
+// الرقم واتساب
+const WHATSAPP_PHONE='201557462564';
+
+// بيانات الألعاب
+const PRODUCTS=[
+{id:1,title:"FC25",platform:"PlayStation",price:560,sale:null,img:"https://via.placeholder.com/420x260?text=FC25"},
+{id:2,title:"Assassin's Creed Black Flag",platform:"Xbox",price:185,sale:null,img:"https://via.placeholder.com/420x260?text=AC+Black+Flag"},
+{id:3,title:"Payday 2",platform:"Xbox",price:195,sale:180,img:"https://via.placeholder.com/420x260?text=Payday+2"},
+{id:4,title:"Gears of War 4",platform:"Xbox",price:175,sale:160,img:"https://via.placeholder.com/420x260?text=Gears+4"},
+{id:5,title:"Assassin's Creed Ezio Collection",platform:"Xbox",price:450,sale:415,img:"https://via.placeholder.com/420x260?text=Ezio+Collection"},
+{id:6,title:"Stray",platform:"Xbox",price:500,sale:450,img:"https://via.placeholder.com/420x260?text=Stray"},
+{id:7,title:"Batman: Return to Arkham",platform:"Xbox",price:250,sale:null,img:"https://via.placeholder.com/420x260?text=Batman+Return"},
+{id:8,title:"Batman Arkham Collection",platform:"Xbox",price:350,sale:320,img:"https://via.placeholder.com/420x260?text=Arkham+Collection"},
+{id:9,title:"Assassin's Creed Mythology Pack",platform:"Xbox",price:800,sale:755,img:"https://via.placeholder.com/420x260?text=AC+Mythology"},
+{id:10,title:"Grand Theft Auto V",platform:"Xbox",price:350,sale:null,img:"https://via.placeholder.com/420x260?text=GTA+V"},
+{id:11,title:"Red Dead Redemption 2",platform:"Xbox",price:700,sale:530,img:"https://via.placeholder.com/420x260?text=RDR2"},
+{id:12,title:"Assassin's Creed Triple Pack",platform:"Xbox",price:250,sale:225,img:"https://via.placeholder.com/420x260?text=AC+Triple+Pack"}
+];
+
+let CART=[];
+
+// مساعدة
+const $=s=>document.querySelector(s);
+const currency=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(v);
+
+// عرض المنتجات
+function renderProducts(){
+  const grid=$('#grid');
+  grid.innerHTML=PRODUCTS.map(p=>{
+    const price=(p.sale&&p.sale<p.price)?p.sale:p.price;
+    const hasSale=Number.isFinite(p.sale)&&p.sale<p.price;
+    return `<article class="card" data-id="${p.id}">
+      ${hasSale?'<div style="position:absolute;left:8px;top:8px;background:var(--silver);color:#070707;padding:4px 8px;border-radius:999px;font-weight:900;font-size:10px">عرض</div>':''}
+      <div class="thumb"><img src="${p.img}" alt="${p.title}"></div>
+      <div class="title">${p.title}</div>
+      <div class="meta">${p.platform}</div>
+      <div class="price"><div class="now">${currency(price)}</div>${hasSale?`<div class="old">${currency(p.price)}</div>`:''}</div>
+      <div class="actions">
+        <button class="btn btn-silver" onclick="buyNow(${p.id})">🟢 WhatsApp</button>
+        <button class="btn btn-ghost" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// Toast
+function showToast(msg='Added to cart'){const t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1500);}
+
+// Cart
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  const price=(p.sale&&p.sale<p.price)?p.sale:p.price;
+  const existing=CART.find(c=>c.id===id);
+  if(existing){existing.qty+=1}else{CART.push({...p,qty:1})}
+  renderCart();
+  showToast();
+}
+
+function removeFromCart(id){CART=CART.filter(c=>c.id!==id);renderCart();}
+function changeQty(id,delta){const it=CART.find(c=>c.id===id);if(!it)return;it.qty=Math.max(1,it.qty+delta);renderCart();}
+function cartSubtotal(){return CART.reduce((s,r)=>s+((r.sale&&r.sale<r.price)?r.sale:r.price)*r.qty,0);}
+
+function renderCart(){
+  const container=$('#cartItems');container.innerHTML='';
+  if(CART.length===0){container.innerHTML='<div class="muted">Cart is empty</div>';$('#subtotal').textContent=currency(0);return;}
+  let total=0;
+  CART.forEach(c=>{
+    const price=(c.sale&&c.sale<c.price)?c.sale:c.price;
+    total+=price*c.qty;
+    container.innerHTML+=`<div class="cart-item" data-id="${c.id}">
+      <img src="${c.img}" alt="${c.title}">
+      <div class="info"><div>${c.title}</div><div>${c.platform}</div>
+      <div class="qty"><button onclick="changeQty(${c.id},-1)">−</button>${c.qty}<button onclick="changeQty(${c.id},1)">+</button>
+      <button onclick="removeFromCart(${c.id})">🗑️</button></div></div></div>`;
+  });
+  $('#subtotal').textContent=currency(total);
+}
+
+// Checkout
+function checkout(){
+  if(CART.length===0){showToast('Cart empty!');return;}
+  let text='Hello, I want to buy:%0A';
+  CART.forEach(c=>{text+=`- ${c.title} (${c.qty})%0A`});
+  window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${text}`,'_blank');
+}
+
+// Quick buy
+function buyNow(id){
+  const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
+  const price=(p.sale&&p.sale<p.price)?p.sale:p.price;
+  const msg=encodeURIComponent(`Hello! I want to buy ${p.title} for ${currency(price)}. Quantity: 1`);
+  window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${msg}`,'_blank');
+}
+
+// Events
+$('#clearCartBtn').addEventListener('click',()=>{CART=[];renderCart();});
+$('#checkoutBtn').addEventListener('click',checkout);
+$('#settingsBtn').addEventListener('click',()=>{settingsPanel.style.display=(settingsPanel.style.display==='flex')?'none':'flex';});
+$('#toggleThemeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');document.body.classList.toggle('light');});
+$('#langSelect').addEventListener('change',e=>{
+  if(e.target.value==='en'){
+    document.documentElement.lang='en';document.documentElement.dir='ltr';
+    $('#storeName').textContent='PixelPlanet Store';
+    $('#storeLead').textContent='Game store — Silver & Black';
+    $('#cartTitle').textContent='Shopping Cart';
+    $('#subtotalText').textContent='Subtotal';
+    $('#checkoutBtn').textContent='🟢 Checkout via WhatsApp';
+    $('#clearCartBtn').textContent='Clear Cart';
+  }else{
+    document.documentElement.lang='ar';document.documentElement.dir='rtl';
+    $('#storeName').textContent='متجر ألعاب PixelPlanet';
+    $('#storeLead').textContent='متجر ألعاب — تصميم فاخر (فضي • أسود)';
+    $('#cartTitle').textContent='سلة المشتريات';
+    $('#subtotalText').textContent='المجموع';
+    $('#checkoutBtn').textContent='🟢 إتمام الطلب عبر واتساب';
+    $('#clearCartBtn').textContent='تفريغ السلة';
+  }
+});
+
+// Init
+renderProducts();renderCart();document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
